@@ -1,0 +1,6 @@
+{
+  "name": "WooMarket Importer - اتوماسیون محصولات سوپرمارکت ووکامرس",
+  "description": "ابزار استخراج، استانداردسازی و ورود خودکار محصولات سوپرمارکتی به وردپرس و ووکامرس از طریق لینک، فایل اکسل/CSV، کاتالوگ پایه و REST API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
