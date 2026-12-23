@@ -1,0 +1,57 @@
+name: Okala Price & Stock Sync
+
+on:
+  schedule:
+    # Runs automatically every 3 hours (UTC)
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode (use "probe" first to test if GitHub IP can reach Okala)'
+        required: true
+        default: 'probe'
+        type: choice
+        options:
+          - probe
+          - dry_run
+          - sync
+      store_id:
+        description: 'Okala branch ID'
+        required: false
+        default: '2389'
+        type: string
+      sync_stock:
+        description: 'Also sync instock/outofstock status (manage_stock stays disabled)'
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: okala-woo-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Okala sync
+        env:
+          SYNC_MODE: ${{ github.event_name == 'schedule' && 'sync' || inputs.mode }}
+          OKALA_STORE_ID: ${{ inputs.store_id || '2389' }}
+          SYNC_STOCK: ${{ github.event_name == 'schedule' && 'true' || inputs.sync_stock }}
+          CONVERT_RIAL_TO_TOMAN: 'true'
+          ROUND_TO_THOUSAND: 'false'
+          PRICE_MARKUP_PERCENT: '0'
+          WOO_SITE_URL: ${{ secrets.WOO_SITE_URL }}
+          WOO_CONSUMER_KEY: ${{ secrets.WOO_CONSUMER_KEY }}
+          WOO_CONSUMER_SECRET: ${{ secrets.WOO_CONSUMER_SECRET }}
+        run: node scripts/sync-okala-woo.mjs
