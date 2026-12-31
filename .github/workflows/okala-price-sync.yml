@@ -2,8 +2,9 @@ name: Okala Price & Stock Sync
 
 on:
   schedule:
-    # Runs automatically every 3 hours (UTC)
-    - cron: '0 */3 * * *'
+    # Every 3 hours between 07:30 and 22:30 Iran time (Asia/Tehran, UTC+3:30).
+    # Skips overnight window (00:00 - 07:00 IRST).
+    - cron: '0 4,7,10,13,16,19 * * *'
   workflow_dispatch:
     inputs:
       mode:
